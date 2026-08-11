@@ -1,0 +1,125 @@
+#!/bin/sh
+
+set -eu
+
+mode=${1:-}
+data=/opt/tobias/share/testdata
+
+make_tmp() {
+    smoke_tmp=$(mktemp -d "/tmp/taf-tobias-${mode}.XXXXXX")
+    trap 'rm -rf "$smoke_tmp"' EXIT HUP INT TERM
+    cd "$smoke_tmp"
+}
+
+case "$mode" in
+    identity)
+        test "$(TOBIAS --version)" = "0.17.5"
+        test "$(python -c 'import importlib.metadata as md; print(md.version("tobias"))')" = "0.17.5"
+        python -c 'import MOODS, adjustText, boto3, logomaker, matplotlib, numpy, pandas, pyBigWig, pybedtools, pysam, scipy, seaborn, sklearn, svist4get, xlsxwriter, yaml; import tobias.utils.ngs, tobias.utils.sequences, tobias.utils.signals'
+        test -s /opt/tobias/share/provenance/python-packages.freeze.txt
+        test -s /opt/tobias/share/provenance/debian-packages.tsv
+        ;;
+    helps)
+        TOBIAS --help 2>&1 | grep -F 'Tools for footprinting analysis' >/dev/null
+        for tool in ATACorrect ScoreBigwig FootprintScores BINDetect TFBScan FormatMotifs ClusterMotifs ScoreBed SubMerge PlotAggregate PlotHeatmap PlotChanges PlotTracks DownloadData MergePDF MaxPos SubsampleBam CreateNetwork Log2Table FilterFragments; do
+            TOBIAS "$tool" --help 2>&1 | grep -F "$tool" >/dev/null
+        done
+        ;;
+    motifs)
+        make_tmp
+        TOBIAS FormatMotifs --input "$data/motifs.jaspar" --output motifs.meme --format meme --task join
+        test -s motifs.meme
+        grep -F 'MEME version' motifs.meme >/dev/null
+        TOBIAS TFBScan --motifs "$data/motifs.jaspar" --fasta "$data/genome.fa" --regions "$data/regions.bed" --outfile tfbs.bed --cores 1 --split 10
+        test -s tfbs.bed
+        TOBIAS ScoreBed --bed "$data/tfbs.bed" --bigwigs "$data/signal.bw" --subset "$data/regions.bed" --output scored.bed
+        test -s scored.bed
+        ;;
+    signal)
+        make_tmp
+        TOBIAS ScoreBigwig --signal "$data/signal.bw" --regions "$data/regions.bed" --output scores.bw --score mean --window 20 --cores 1 --split 10
+        test -s scores.bw
+        TOBIAS MaxPos --bed "$data/regions.bed" --bigwig scores.bw --output maxima.bed
+        test -s maxima.bed
+        TOBIAS PlotAggregate --TFBS "$data/tfbs.bed" --signals scores.bw --output aggregate.pdf --output-txt aggregate.txt
+        test -s aggregate.pdf
+        test -s aggregate.txt
+        TOBIAS PlotHeatmap --TFBS "$data/tfbs.bed" --signals scores.bw --output heatmap.pdf --flank 50
+        test -s heatmap.pdf
+        ;;
+    bam)
+        make_tmp
+        TOBIAS SubsampleBam --bam "$data/reads.bam" --start 50 --end 50 --step 10 --no_rand 1 --cores 1 --outdir subsampled
+        test -s subsampled/reads_50_r1.bam
+        test -s subsampled/reads_50_r1.bam.bai
+        TOBIAS FilterFragments --bam "$data/reads.bam" --regions "$data/regions.bed" --threads 1 --output filtered.bam
+        test -s filtered.bam
+        test -s filtered.bam.bai
+        ;;
+    atacorrect)
+        make_tmp
+        TOBIAS ATACorrect --bam "$data/reads.bam" --genome "$data/genome.fa" --peaks "$data/peaks.bed" --outdir atacorrect --prefix tiny --cores 1 --split 10 --track-off bias expected
+        test -s atacorrect/tiny_uncorrected.bw
+        test -s atacorrect/tiny_corrected.bw
+        test -s atacorrect/tiny_atacorrect.pdf
+        ;;
+    bindetect)
+        make_tmp
+        TOBIAS BINDetect --signals "$data/signal.bw" --motifs "$data/motifs.jaspar" --genome "$data/genome.fa" --peaks "$data/peaks.bed" --outdir bindetect --cond-names tiny --cores 1 --split 10 --norm-off --skip-excel
+        test -s bindetect/bindetect_results.txt
+        test -s bindetect/bindetect_distances.txt
+        test -s bindetect/bindetect_figures.pdf
+        ;;
+    plottracks)
+        make_tmp
+        TOBIAS PlotTracks --bigwigs "$data/signal.bw" --regions "$data/plot-regions.bed" --sites "$data/tfbs.bed" --gtf "$data/genes.gtf" --outdir tracks
+        test -s tracks/all_plots.pdf
+        find tracks -type f -name '*.png' -size +0c | grep . >/dev/null
+        ;;
+    utilities)
+        make_tmp
+        python -c 'import matplotlib.pyplot as plt; plt.plot([0,1],[0,1]); plt.savefig("a.pdf"); plt.savefig("b.pdf")'
+        TOBIAS MergePDF --input a.pdf b.pdf --output merged.pdf
+        test -s merged.pdf
+        printf 'TF\tcond1_change\nA\t2\nB\t-1\nC\t0\n' > changes.txt
+        filter_important_factors.py -in changes.txt -filter 1 -o important.tsv >/dev/null
+        test -s important.tsv
+        mkdir cluster
+        cluster_sites_by_overlap.py --bedfiles "$data/tfbs.bed" "$data/tfbs2.bed" --outdir cluster
+        test -s cluster/distance_matrix.txt
+        test -s cluster/dendrogram.pdf
+        ;;
+    secondary)
+        make_tmp
+        printf 'output_prefix\tcluster\ttotal_tfbs\tcondA_bound\tcondA_mean_score\tcondB_bound\tcondB_mean_score\nTF1\t1\t10\t3\t1.0\t7\t2.0\nTF2\t1\t12\t4\t1.5\t8\t2.5\n' > bindetect-results.txt
+        TOBIAS PlotChanges --bindetect bindetect-results.txt --output changes.pdf
+        test -s changes.pdf
+        mkdir -p bindetect-like/TF1
+        printf 'TFBS_chr\tTFBS_start\tTFBS_end\tTFBS_name\tTFBS_score\tTFBS_strand\tcondA_score\nchr1\t2550\t2560\tTF1\t10\t+\t5.0\n' > bindetect-like/TF1/TF1_overview.txt
+        TOBIAS SubMerge --input bindetect-like --regions "$data/regions.bed" --output merged.tsv
+        test -s merged.tsv
+        grep -F 'TFBS_name' merged.tsv >/dev/null
+        printf 'chr1\t100\t110\tTF1\t10\t+\tGENE2\nchr1\t200\t210\tTF2\t9\t+\tGENE1\n' > annotated-tfbs.bed
+        printf 'TF1\tGENE1\nTF2\tGENE2\n' > origin.tsv
+        TOBIAS CreateNetwork --TFBS annotated-tfbs.bed --origin origin.tsv --outdir network --max-len 3
+        test -s network/edges.txt
+        test -s network/adjacency.txt
+        printf 'FPD (signalA,sitesA): 20 1.0 0.5 0.5\nCORRELATION (signalA,sitesA) VS (signalB,sitesB): 0.8 0.1\n' > aggregate.log
+        TOBIAS Log2Table --logfiles aggregate.log --outdir tables --prefix tiny
+        test -s tables/tiny_FPD.txt
+        test -s tables/tiny_CORRELATION.txt
+        ;;
+    boundaries)
+        TOBIAS DownloadData --help 2>&1 | grep -F 'Download test data' >/dev/null
+        make_tmp
+        if TOBIAS ClusterMotifs --motifs "$data/motifs.jaspar" >cluster.log 2>&1; then
+            echo 'ClusterMotifs unexpectedly succeeded without optional gimmemotifs' >&2
+            exit 1
+        fi
+        grep -F "requires the python package 'gimmemotifs'" cluster.log >/dev/null
+        ;;
+    *)
+        echo "usage: tobias-smoke {identity|helps|motifs|signal|bam|atacorrect|bindetect|plottracks|utilities|secondary|boundaries}" >&2
+        exit 2
+        ;;
+esac

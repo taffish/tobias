@@ -1,0 +1,48 @@
+[package]
+name = "tobias"
+kind = "tool"
+version = "0.17.5"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/tobias"
+
+[command]
+name = "taf-tobias"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/tobias:0.17.5-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[meta]
+domain = "bio"
+categories = ["atac-seq", "footprinting", "transcription-factors", "epigenomics", "visualization"]
+keywords = ["TOBIAS", "ATAC-seq", "footprinting", "Tn5-bias", "TFBS", "BINDetect", "motifs", "bigWig"]
+description = "TOBIAS 0.17.5 toolkit for ATAC-seq bias correction, footprint scoring, TF binding inference, motif analysis, and visualization."
+
+[upstream]
+name = "TOBIAS"
+type = "github"
+repo = "loosolab/TOBIAS"
+homepage = "https://github.com/loosolab/TOBIAS"
+release_url = "https://github.com/loosolab/TOBIAS/tree/v0.17.5"
+downloads = "https://codeload.github.com/loosolab/TOBIAS/tar.gz/refs/tags/v0.17.5"
+version = "0.17.5"
+license = "MIT"
+citation = "Bentsen et al. 2020, ATAC-seq footprinting unravels kinetics of transcription factor binding during zygotic genome activation"
+doi = "10.1038/s41467-020-18035-1"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["TOBIAS", "filter_important_factors.py", "cluster_sites_by_overlap.py", "tobias-smoke", "python", "python3", "bash", "sh", "samtools", "bedtools", "gs", "convert", "sed", "sort", "uniq", "grep", "find"]
+test = ["tobias-smoke identity", "tobias-smoke helps", "tobias-smoke motifs", "tobias-smoke signal", "tobias-smoke bam", "tobias-smoke atacorrect", "tobias-smoke bindetect", "tobias-smoke plottracks", "tobias-smoke utilities", "tobias-smoke secondary", "tobias-smoke boundaries"]
