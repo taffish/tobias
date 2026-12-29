@@ -1,27 +1,37 @@
-# taf-tobias
+# TOBIAS
 
-`taf-tobias` packages [TOBIAS](https://github.com/loosolab/TOBIAS), a toolkit
-for ATAC-seq Tn5-bias correction, footprint scoring, transcription-factor
-binding inference, motif analysis, and visualization.
+TOBIAS scores footprints in ATAC-seq data and infers transcription factor binding.
 
-## Package Identity
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-| Field | Value |
-| --- | --- |
-| name | `tobias` |
-| command | `taf-tobias` |
-| kind | `tool` |
-| version | `0.17.5-r1` |
-| container | `ghcr.io/taffish/tobias:0.17.5-r1` |
-| native platforms | `linux/amd64`, `linux/arm64` |
-| app license | Apache-2.0 |
-| upstream | TOBIAS tag `v0.17.5`, MIT license |
+**TAFFISH Tool** · `tobias` · `0.17.5-r1` · [Upstream](https://github.com/loosolab/TOBIAS) · [TAFFISH Hub](https://taffish.github.io/en/apps/tobias/0.17.5-r1/)
 
-The image is built reproducibly from the official `v0.17.5` source tag. The
-source archive is checksum-verified, its declared version is checked during the
-image build, and the packaged Python dependency set is frozen exactly.
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-## Install and Inspect
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install tobias 0.17.5-r1
+```
+
+## Quick Start
+
+Supply a corrected signal track at `01_atacorrect/sample_corrected.bw` and matching `peaks.bed` regions.
+
+```sh
+taf-tobias-v0.17.5-r1 TOBIAS ScoreBigwig  --signal 01_atacorrect/sample_corrected.bw  --regions peaks.bed  --output 02_footprints.bw  --cores 8
+```
+
+Inspect the score track `02_footprints.bw` in a genome browser.
+
+## Usage
+
+### Install and Inspect
 
 Install the app from the TAFFISH Hub and inspect its wrapper metadata:
 
@@ -43,7 +53,7 @@ taf-tobias TOBIAS BINDetect --help
 `taf-tobias --help` is TAFFISH app help, while `taf-tobias -- --help` reaches
 the default upstream `TOBIAS` executable.
 
-## Core ATAC-seq Footprinting Workflow
+### Core ATAC-seq Footprinting Workflow
 
 TOBIAS normally uses three main stages. Paths must be visible to the container,
 so run from a directory containing the inputs and write outputs below it.
@@ -85,26 +95,7 @@ so run from a directory containing the inputs and write outputs below it.
 Use biological replicates and normalization choices appropriate for the study.
 Consult each subcommand's upstream help for the complete parameter contract.
 
-## Packaged Command Surface
-
-The default command is `TOBIAS`. Its public subcommands are packaged as follows:
-
-- footprinting: `ATACorrect`, `ScoreBigwig` (`FootprintScores` is its legacy
-  alias), and `BINDetect`;
-- motifs and intervals: `TFBScan`, `FormatMotifs`, `ClusterMotifs`, `ScoreBed`,
-  and `SubMerge`;
-- plots: `PlotAggregate`, `PlotHeatmap`, `PlotChanges`, and `PlotTracks`;
-- utilities: `DownloadData`, `MergePDF`, `MaxPos`, `SubsampleBam`,
-  `CreateNetwork`, `Log2Table`, and `FilterFragments`.
-
-Two upstream helper executables are also available:
-
-```sh
-taf-tobias filter_important_factors.py --help
-taf-tobias cluster_sites_by_overlap.py --help
-```
-
-## Command Mode
+### Command Mode
 
 This is a normal TAFFISH tool app with automatic command mode. The app source is
 intentionally thin and uses `TOBIAS` as its default executable.
@@ -120,6 +111,14 @@ Do not use `taf-tobias ATACorrect ...`; command mode would try to execute a
 program literally named `ATACorrect`. A first option intended for the default
 TOBIAS command can instead follow the wrapper separator, as in
 `taf-tobias -- --version`.
+
+### TAFFISH help
+
+```sh
+taf-tobias-v0.17.5-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/tobias/0.17.5-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
 ## Inputs and Outputs
 
@@ -139,7 +138,63 @@ applicable, PNG output. Existing output paths may be reused or overwritten
 according to the upstream subcommand's own behavior; choose separate output
 directories for auditable runs.
 
-## Container Contents and Hidden Dependencies
+## Technical Details
+
+Release: [v0.17.5-r1](https://github.com/taffish/tobias/tree/v0.17.5-r1) · [Package manifest](https://github.com/taffish/tobias/blob/4de3f8e0d088672cf7b570389c32296c60e24a8d/taffish.toml) · Image: `ghcr.io/taffish/tobias:0.17.5-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`taf-tobias` packages [TOBIAS](https://github.com/loosolab/TOBIAS), a toolkit
+for ATAC-seq Tn5-bias correction, footprint scoring, transcription-factor
+binding inference, motif analysis, and visualization.
+
+</details>
+
+<details>
+<summary>Package Identity</summary>
+
+| Field | Value |
+| --- | --- |
+| name | `tobias` |
+| command | `taf-tobias` |
+| kind | `tool` |
+| version | `0.17.5-r1` |
+| container | `ghcr.io/taffish/tobias:0.17.5-r1` |
+| native platforms | `linux/amd64`, `linux/arm64` |
+| app license | Apache-2.0 |
+| upstream | TOBIAS tag `v0.17.5`, MIT license |
+
+The image is built reproducibly from the official `v0.17.5` source tag. The
+source archive is checksum-verified, its declared version is checked during the
+image build, and the packaged Python dependency set is frozen exactly.
+
+</details>
+
+<details>
+<summary>Packaged Command Surface</summary>
+
+The default command is `TOBIAS`. Its public subcommands are packaged as follows:
+
+- footprinting: `ATACorrect`, `ScoreBigwig` (`FootprintScores` is its legacy
+  alias), and `BINDetect`;
+- motifs and intervals: `TFBScan`, `FormatMotifs`, `ClusterMotifs`, `ScoreBed`,
+  and `SubMerge`;
+- plots: `PlotAggregate`, `PlotHeatmap`, `PlotChanges`, and `PlotTracks`;
+- utilities: `DownloadData`, `MergePDF`, `MaxPos`, `SubsampleBam`,
+  `CreateNetwork`, `Log2Table`, and `FilterFragments`.
+
+Two upstream helper executables are also available:
+
+```sh
+taf-tobias filter_important_factors.py --help
+taf-tobias cluster_sites_by_overlap.py --help
+```
+
+</details>
+
+<details>
+<summary>Container Contents and Hidden Dependencies</summary>
 
 In addition to TOBIAS and its pinned Python environment, the image includes:
 
@@ -156,7 +211,10 @@ The application virtual environment is fixed and its copy of `pip` is removed.
 Do not mutate the packaged environment; create a successor app release when a
 dependency change is required.
 
-## Boundaries and Known Upstream Behavior
+</details>
+
+<details>
+<summary>Boundaries and Known Upstream Behavior</summary>
 
 - `DownloadData` contacts upstream S3 resources and therefore needs network
   access. The other smoke-covered paths run offline and do not silently fetch
@@ -179,18 +237,10 @@ dependency change is required.
   Size `--cores` and container resources for the dataset; the tiny smoke data is
   only a packaging test.
 
-## Troubleshooting
+</details>
 
-- If a BAM-related command cannot open its input, coordinate-sort it and create
-  the index with `samtools index`; keep the BAM and `.bai` visible together.
-- If chromosome lookup fails, make chromosome naming consistent across FASTA,
-  BED, BAM, BigWig, and GTF files.
-- If an output is not visible on the host, use input and output paths beneath a
-  directory mounted or exposed by the selected TAFFISH backend.
-- If `ClusterMotifs` reports that `gimmemotifs` is required, that is the
-  documented optional-dependency boundary, not an incomplete TOBIAS install.
-
-## Reproducibility and Smoke Coverage
+<details>
+<summary>Reproducibility and Smoke Coverage</summary>
 
 The image records upstream tag `v0.17.5`, commit
 `077a2ce265bb180df4ca289ac4fff3e6612c8b70`, and source SHA-256
@@ -204,7 +254,24 @@ utilities; and the documented network/optional-dependency boundaries. These
 checks validate packaging and minimal execution, not the scientific correctness
 of a production analysis.
 
+</details>
+
+## Troubleshooting
+
+- If a BAM-related command cannot open its input, coordinate-sort it and create
+  the index with `samtools index`; keep the BAM and `.bai` visible together.
+- If chromosome lookup fails, make chromosome naming consistent across FASTA,
+  BED, BAM, BigWig, and GTF files.
+- If an output is not visible on the host, use input and output paths beneath a
+  directory mounted or exposed by the selected TAFFISH backend.
+- If `ClusterMotifs` reports that `gimmemotifs` is required, that is the
+  documented optional-dependency boundary, not an incomplete TOBIAS install.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 TAFFISH app packaging is Apache-2.0. TOBIAS remains MIT-licensed under its
 upstream terms.
@@ -215,3 +282,7 @@ Nature Communications, DOI: [10.1038/s41467-020-18035-1](https://doi.org/10.1038
 
 - Source: <https://github.com/loosolab/TOBIAS>
 - Upstream documentation: <https://github.com/loosolab/TOBIAS/wiki>
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
