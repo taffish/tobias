@@ -8,6 +8,13 @@ TOBIAS scores footprints in ATAC-seq data and infers transcription factor bindin
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+TOBIAS 0.17.5 provides `TOBIAS` for ATAC-seq bias correction, footprint scoring, motif analysis and plots. Name `filter_important_factors.py` or `cluster_sites_by_overlap.py` after the launcher for the separate filtering and clustering helpers.
+
+- **Subcommand limits** — `ClusterMotifs` cannot run because gimmemotifs is absent. `FilterFragments` supports its default mode but rejects explicit mode values.
+- **Downloads** — The `DownloadData` subcommand accesses upstream S3 resources over the network.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
