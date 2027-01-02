@@ -2,9 +2,14 @@
 
 TOBIAS scores footprints in ATAC-seq data and infers transcription factor binding.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+TOBIAS is developed by the [TOBIAS project](https://github.com/loosolab/TOBIAS). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `tobias` · `0.17.5-r1` · [Upstream](https://github.com/loosolab/TOBIAS) · [TAFFISH Hub](https://taffish.github.io/en/apps/tobias/0.17.5-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `tobias` · `0.17.5-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/tobias/0.17.5-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/tobias) and [GHCR](https://github.com/taffish/tobias/pkgs/container/tobias).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
